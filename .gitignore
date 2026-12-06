@@ -1,0 +1,19 @@
+# Dependencies & Virtual Environments
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Next.js Build Output
+.next/
+out/
+
+# Environment Secrets
+.env
+.env*.local
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
