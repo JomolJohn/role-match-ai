@@ -26,7 +26,7 @@ All traffic enters through a single **NGINX** reverse proxy on port `80` (`http:
 1. **Clone the repository:**
    ```bash
    git clone <your-repo-url>
-   cd rolematch-ai
+   cd role-match-ai
    ```
 
 2. **Create your local environment file:**
@@ -52,7 +52,7 @@ All traffic enters through a single **NGINX** reverse proxy on port `80` (`http:
 ## Project Structure
 
 ```text
-rolematch-ai/
+role-match-ai/
 ├── nginx/                 # Reverse proxy configuration
 ├── frontend/              # Next.js application
 ├── backend/               # Python FastAPI application
