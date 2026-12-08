@@ -28,7 +28,10 @@ jobs:
       - name: Build & Smoke Test Backend
         run: |
           docker build -t role-match-ai-backend:ci ./backend
-          docker run --rm role-match-ai-backend:ci python -c "import main; print('Backend OK')"
+          docker run --rm \
+            -e DATABASE_URL="postgresql+psycopg://postgres:test@localhost:5432/test" \
+            -e SECRET_KEY="testsecretkey" \
+            role-match-ai-backend:ci python -c "from app import main; print('Backend OK')"
 
       - name: Build Frontend
         run: docker build -t role-match-ai-frontend:ci ./frontend

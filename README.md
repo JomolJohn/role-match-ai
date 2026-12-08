@@ -39,6 +39,11 @@ All traffic enters through a single **NGINX** reverse proxy on port `80` (`http:
    ```bash
    docker compose up --build
    ```
+   If port `80` is already in use, choose another host port:
+   ```bash
+   NGINX_PORT=8081 docker compose up --build
+   ```
+   The application will be available at `http://localhost`, or at `http://localhost:8081` if you selected port `8081`.
 
 ## Local Services & URLs
 
@@ -47,7 +52,7 @@ All traffic enters through a single **NGINX** reverse proxy on port `80` (`http:
 | **Role Match AI (Frontend)** | http://localhost | Main Next.js web application |
 | **Backend API (FastAPI)** | http://localhost/api/v1 | REST API endpoints |
 | **API Docs (Swagger UI)** | http://localhost/api/docs | Interactive API testing |
-| **Database UI (Adminer)** | http://localhost:8080 | System: `PostgreSQL`, Server: `db`, DB: `role_match_ai` |
+| **Database UI (Adminer)** | http://localhost:8082 | System: `PostgreSQL`, Server: `db`, DB: `role_match_ai` |
 
 ## Project Structure
 
