@@ -12,4 +12,4 @@ COPY . .
 EXPOSE 8000
 
 # Adjust this command if you use Flask or Django
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
