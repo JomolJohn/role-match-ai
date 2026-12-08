@@ -1,14 +1,11 @@
 from fastapi import FastAPI
-from sqlmodel import Session, select, text
+from sqlmodel import Session, text
 
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.database import engine
 
-app = FastAPI(
-    title=settings.PROJECT_NAME,
-    root_path="/api",
-)
+app = FastAPI(title=settings.PROJECT_NAME)
 
 app.include_router(api_router)
 

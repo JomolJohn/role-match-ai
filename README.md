@@ -17,7 +17,7 @@
 * [Docker Desktop](https://docker.com) installed and running (no local Node.js, Python, or PostgreSQL installation required).
 
 ## Architecture Overview
-All traffic enters through a single **NGINX** reverse proxy on port `8081` (`http://localhost`), mirroring production routing:
+All traffic enters through a single **NGINX** reverse proxy on port `80` (`http://localhost`), mirroring production routing:
 * **`/`** -> Next.js Frontend (`frontend:3000`)
 * **`/api/`** -> Python FastAPI Backend (`backend:8000`)
 
@@ -43,7 +43,7 @@ All traffic enters through a single **NGINX** reverse proxy on port `8081` (`htt
    ```bash
    NGINX_PORT=8081 docker compose up --build
    ```
-   The application will then be available at `http://localhost:8081`.
+   The application will be available at `http://localhost`, or at `http://localhost:8081` if you selected port `8081`.
 
 ## Local Services & URLs
 
