@@ -9,8 +9,69 @@ export type ApplicationStatus =
 
 export type RoundOutcome = "pending" | "passed" | "failed" | "cancelled";
 
+export interface User {
+  id: number;
+  email: string;
+  full_name: string;
+  headline: string | null;
+  phone: string | null;
+  location: string | null;
+  bio: string | null;
+  is_active: boolean;
+  is_verified: boolean;
+  has_cv_profile: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+  user: User;
+}
+
+export interface RegisterPayload {
+  full_name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface UserUpdatePayload {
+  full_name?: string;
+  email?: string;
+  headline?: string | null;
+  phone?: string | null;
+  location?: string | null;
+  bio?: string | null;
+}
+
+export interface ChangePasswordPayload {
+  current_password: string;
+  new_password: string;
+}
+
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ForgotPasswordResponse {
+  message: string;
+  dev_reset_token?: string | null;
+}
+
+export interface ResetPasswordPayload {
+  token: string;
+  new_password: string;
+}
+
 export interface MasterProfile {
   id?: number;
+  user_id?: number | null;
   full_name: string;
   headline: string | null;
   email: string;
@@ -20,7 +81,15 @@ export interface MasterProfile {
   skills: string[];
   experience_years: number;
   resume_text: string | null;
+  created_from_cv?: boolean;
+  cv_filename?: string | null;
+  cv_uploaded_at?: string | null;
   updated_at?: string;
+}
+
+export interface CvUploadResponse {
+  user: User;
+  profile: MasterProfile;
 }
 
 export interface InterviewRound {

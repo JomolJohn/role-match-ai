@@ -24,6 +24,7 @@ class JobApplicationBase(SQLModel):
 class JobApplication(JobApplicationBase, table=True):
     __tablename__ = "job_applications"
     id: int | None = Field(default=None, primary_key=True)
+    user_id: int | None = Field(default=None, foreign_key="users.id", index=True)
     applied_at: datetime | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
