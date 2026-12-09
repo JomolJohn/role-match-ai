@@ -11,5 +11,5 @@ COPY . .
 
 EXPOSE 8000
 
-# Adjust this command if you use Flask or Django
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--root-path", "/api", "--reload", "--reload-dir", "app"]
+# Run database migrations and start FastAPI server
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --root-path /api --reload --reload-dir app"]

@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import selectinload
 from sqlmodel import Session, select
 
+from app.api.deps import get_current_user
 from app.core.database import get_session
 from app.models.application import (
     ApplicationStatus,
@@ -11,6 +13,7 @@ from app.models.application import (
     JobApplicationUpdate,
 )
 from app.models.interview import InterviewRound
+from app.models.user import User
 
 router = APIRouter(prefix="/applications", tags=["Job Applications"])
 
@@ -23,9 +26,21 @@ class JobApplicationRead(JobApplicationBase):
     rounds: list[InterviewRound] = []
 
 
+def _get_owned_application(
+    application_id: int,
+    user_id: int,
+    session: Session,
+) -> JobApplication:
+    application = session.get(JobApplication, application_id)
+    if application is None or application.user_id != user_id:
+        raise HTTPException(status_code=404, detail="Job application not found")
+    return application
+
+
 @router.post("", response_model=JobApplication, status_code=201)
 def create_application(
     payload: JobApplicationCreate,
+    current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
     now = datetime.now(timezone.utc)
@@ -34,6 +49,7 @@ def create_application(
 
     application = JobApplication(
         **data,
+        user_id=current_user.id,
         applied_at=applied_at,
         created_at=now,
         updated_at=now,
@@ -44,12 +60,18 @@ def create_application(
     return application
 
 
-@router.get("", response_model=list[JobApplication])
+@router.get("", response_model=list[JobApplicationRead])
 def list_applications(
     status: ApplicationStatus | None = Query(default=None),
+    current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    statement = select(JobApplication).order_by(JobApplication.created_at.desc())
+    statement = (
+        select(JobApplication)
+        .options(selectinload(JobApplication.rounds))
+        .where(JobApplication.user_id == current_user.id)
+        .order_by(JobApplication.created_at.desc())
+    )
     if status is not None:
         statement = statement.where(JobApplication.status == status)
     return list(session.exec(statement).all())
@@ -58,11 +80,10 @@ def list_applications(
 @router.get("/{application_id}", response_model=JobApplicationRead)
 def get_application(
     application_id: int,
+    current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    application = session.get(JobApplication, application_id)
-    if application is None:
-        raise HTTPException(status_code=404, detail="Job application not found")
+    application = _get_owned_application(application_id, current_user.id, session)
     _ = application.rounds
     return application
 
@@ -71,11 +92,10 @@ def get_application(
 def update_application(
     application_id: int,
     payload: JobApplicationUpdate,
+    current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    application = session.get(JobApplication, application_id)
-    if application is None:
-        raise HTTPException(status_code=404, detail="Job application not found")
+    application = _get_owned_application(application_id, current_user.id, session)
 
     now = datetime.now(timezone.utc)
     updates = payload.model_dump(exclude_unset=True)
@@ -100,10 +120,9 @@ def update_application(
 @router.delete("/{application_id}", status_code=204)
 def delete_application(
     application_id: int,
+    current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
-    application = session.get(JobApplication, application_id)
-    if application is None:
-        raise HTTPException(status_code=404, detail="Job application not found")
+    application = _get_owned_application(application_id, current_user.id, session)
     session.delete(application)
     session.commit()

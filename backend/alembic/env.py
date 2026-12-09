@@ -5,7 +5,13 @@ from sqlmodel import SQLModel
 
 from alembic import context
 from app.core.config import settings
-from app.models import InterviewRound, JobApplication, MasterProfile  # noqa: F401
+from app.models import (  # noqa: F401
+    InterviewRound,
+    JobApplication,
+    MasterProfile,
+    PasswordResetToken,
+    User,
+)
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)

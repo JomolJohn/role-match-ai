@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import Navbar from "@/components/Navbar";
+import AppShell from "@/components/AppShell";
+import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Role Match AI",
-  description: "Track job applications, interview rounds, and AI role matching",
+  title: "Role Match AI — Job Pipeline & Career Workspace",
+  description:
+    "Track job applications, interview rounds, master resume profile, and AI role matching.",
 };
 
 export default function RootLayout({
@@ -14,9 +16,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-slate-50 text-slate-900 min-h-screen antialiased">
-        <Navbar />
-        <main className="max-w-6xl mx-auto px-6 py-8">{children}</main>
+      <body className="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+        <AuthProvider>
+          <AppShell>{children}</AppShell>
+        </AuthProvider>
       </body>
     </html>
   );
