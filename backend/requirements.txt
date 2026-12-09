@@ -4,3 +4,9 @@ sqlmodel
 psycopg[binary]
 alembic
 pydantic-settings
+pydantic[email]
+PyJWT
+bcrypt
+python-multipart
+pypdf
+python-docx
