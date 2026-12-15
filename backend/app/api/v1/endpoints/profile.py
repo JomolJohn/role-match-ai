@@ -86,7 +86,7 @@ async def upload_cv(
 
     parsed = parse_cv_text(
         raw_text,
-        fallback_name=current_user.full_name,
+        fallback_name=current_user.first_name + " " + current_user.last_name,
         fallback_email=current_user.email,
     )
 
@@ -98,7 +98,8 @@ async def upload_cv(
     if profile is None:
         profile = MasterProfile(
             user_id=current_user.id,
-            full_name=parsed.full_name,
+            first_name=parsed.first_name,
+            last_name=parsed.last_name,
             headline=parsed.headline,
             email=parsed.email,
             phone=parsed.phone,
@@ -114,7 +115,8 @@ async def upload_cv(
         )
         session.add(profile)
     else:
-        profile.full_name = parsed.full_name
+        profile.first_name = parsed.first_name
+        profile.last_name = parsed.last_name
         profile.headline = parsed.headline or profile.headline
         profile.email = parsed.email
         profile.phone = parsed.phone or profile.phone

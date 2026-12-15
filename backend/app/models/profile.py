@@ -4,7 +4,8 @@ from sqlmodel import Field, SQLModel
 
 
 class MasterProfileBase(SQLModel):
-    full_name: str
+    first_name: str
+    last_name: str
     headline: str | None = None
     email: str
     phone: str | None = None

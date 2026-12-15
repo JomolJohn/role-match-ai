@@ -19,7 +19,8 @@ import {
 export default function MasterProfileForm() {
   const { user, setUser } = useAuth();
   const [form, setForm] = useState<MasterProfile>({
-    full_name: user?.full_name ?? "",
+    first_name: user?.first_name ?? "",
+    last_name: user?.last_name ?? "",
     headline: user?.headline ?? "",
     email: user?.email ?? "",
     phone: user?.phone ?? "",
@@ -66,7 +67,8 @@ export default function MasterProfileForm() {
 
   const completeness = useMemo(() => {
     const checks = [
-      Boolean(form.full_name.trim()),
+      Boolean(form.first_name.trim()),
+      Boolean(form.last_name.trim()),
       Boolean(form.email.trim()),
       Boolean(form.headline?.trim()),
       Boolean(form.location?.trim()),
@@ -89,7 +91,8 @@ export default function MasterProfileForm() {
     if (!user) return;
     setForm((prev) => ({
       ...prev,
-      full_name: user.full_name || prev.full_name,
+      first_name: user.first_name || prev.first_name,
+      last_name: user.last_name || prev.last_name,
       email: user.email || prev.email,
       headline: user.headline ?? prev.headline,
       phone: user.phone ?? prev.phone,
@@ -292,13 +295,28 @@ export default function MasterProfileForm() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Full Name *
+                First Name *
               </label>
               <input
                 type="text"
-                value={form.full_name}
+                value={form.first_name}
                 onChange={(e) =>
-                  setForm({ ...form, full_name: e.target.value })
+                  setForm({ ...form, first_name: e.target.value })
+                }
+                required
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Last Name *
+              </label>
+              <input
+                type="text"
+                value={form.last_name}
+                onChange={(e) =>
+                  setForm({ ...form, last_name: e.target.value })
                 }
                 required
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"

@@ -131,7 +131,7 @@ function DashboardContent() {
     return items.slice(0, 5);
   }, [applications]);
 
-  const firstName = user?.full_name.split(" ")[0] ?? "there";
+  const firstName = user?.first_name ?? "there";
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">

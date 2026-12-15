@@ -27,7 +27,8 @@ function AccountContent() {
   const { user, setUser, logout } = useAuth();
 
   // Profile form state initialized from current authenticated user
-  const [fullName, setFullName] = useState(user?.full_name ?? "");
+  const [firstName, setFirstName] = useState(user?.first_name ?? "");
+  const [lastName, setLastName] = useState(user?.last_name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
   const [headline, setHeadline] = useState(user?.headline ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
@@ -60,7 +61,8 @@ function AccountContent() {
     setProfileSaving(true);
     try {
       const updated = await api.updateMe({
-        full_name: fullName.trim(),
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
         email: email.trim(),
         headline: headline.trim() || null,
         phone: phone.trim() || null,
@@ -154,12 +156,12 @@ function AccountContent() {
       <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div className="flex items-center gap-4">
           <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white text-xl font-bold flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
-            {getInitials(user.full_name)}
+            {getInitials(user.first_name + " " + user.last_name)}
           </div>
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <h2 className="text-lg font-bold text-slate-900">
-                {user.full_name}
+                {user.first_name} {user.last_name}
               </h2>
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -225,18 +227,35 @@ function AccountContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Full name *
+                First name *
               </label>
               <input
                 type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                autoComplete="given-name"
+                maxLength={120}
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
                 required
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
               />
             </div>
 
             <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Last name *
+              </label>
+              <input
+                type="text"
+                autoComplete="family-name"
+                maxLength={120}
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                required
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Email address *
               </label>

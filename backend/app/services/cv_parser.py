@@ -66,7 +66,8 @@ KNOWN_SKILLS = [
 
 @dataclass
 class ParsedCV:
-    full_name: str
+    first_name: str
+    last_name: str
     email: str
     headline: str | None
     phone: str | None
@@ -270,6 +271,9 @@ def parse_cv_text(
     email = email_match.group(0).lower() if email_match else fallback_email
 
     full_name = _extract_name(header_lines, fallback_name)
+    name_parts = full_name.split(maxsplit=1)
+    first_name = name_parts[0]
+    last_name = name_parts[1] if len(name_parts) > 1 else ""
     phone = _extract_phone(text)
     location = _extract_location(header_lines)
     headline = _extract_headline(header_lines, full_name)
@@ -281,7 +285,8 @@ def parse_cv_text(
     experience_years = _extract_experience_years(sections.get("experience", []), text)
 
     return ParsedCV(
-        full_name=full_name,
+        first_name=first_name,
+        last_name=last_name,
         email=email,
         headline=headline,
         phone=phone,
