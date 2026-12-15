@@ -65,7 +65,7 @@ function CvOnboardingContent() {
               Upload your CV to get started
             </h1>
             <p className="text-sm text-slate-500 leading-relaxed">
-              Welcome{user ? `, ${user.full_name.split(" ")[0]}` : ""}! Upload
+              Welcome{user ? `, ${user.first_name} ${user.last_name}` : ""}! Upload
               your latest CV or resume so Role Match AI can automatically build
               your candidate profile, extract your core skills, and unlock your
               workspace.

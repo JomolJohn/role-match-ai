@@ -36,14 +36,18 @@ def update_me(
 ):
     updates = payload.model_dump(exclude_unset=True)
 
-    if "full_name" in updates:
-        cleaned_name = (updates["full_name"] or "").strip()
-        if len(cleaned_name) < 2:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Full name must be at least 2 characters",
-            )
-        updates["full_name"] = cleaned_name
+    for field, label in (
+        ("first_name", "First name"),
+        ("last_name", "Last name"),
+    ):
+        if field in updates:
+            cleaned_name = (updates[field] or "").strip()
+            if len(cleaned_name) < 2:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=f"{label} must be at least 2 characters",
+                )
+            updates[field] = cleaned_name
 
     if "email" in updates and updates["email"] is not None:
         normalized_email = updates["email"].lower().strip()

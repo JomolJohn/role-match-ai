@@ -9,7 +9,8 @@ logger = logging.getLogger(__name__)
 
 def send_password_reset_email(
     to_email: str,
-    full_name: str,
+    first_name: str,
+    last_name: str,
     reset_token: str,
 ) -> bool:
     """Send password reset email via SMTP if configured, otherwise log link for dev."""
@@ -29,7 +30,7 @@ def send_password_reset_email(
     msg["From"] = sender
     msg["To"] = to_email
     msg.set_content(
-        f"Hi {full_name},\n\n"
+        f"Hi {first_name} {last_name},\n\n"
         f"We received a request to reset your password for {settings.PROJECT_NAME}.\n"
         f"Open the link below within {settings.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES} minutes "
         f"to set a new password:\n\n"

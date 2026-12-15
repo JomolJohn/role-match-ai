@@ -51,7 +51,8 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       const registeredUser = await register({
-        full_name: fullName.trim(),
+        first_name: fullName.trim().split(" ").slice(0, -1).join(" "),
+        last_name: fullName.trim().split(" ").slice(-1).join(" "),
         email: email.trim(),
         password,
       });

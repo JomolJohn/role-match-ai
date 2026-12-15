@@ -12,7 +12,8 @@ export type RoundOutcome = "pending" | "passed" | "failed" | "cancelled";
 export interface User {
   id: number;
   email: string;
-  full_name: string;
+  first_name: string;
+  last_name: string;
   headline: string | null;
   phone: string | null;
   location: string | null;
@@ -31,7 +32,8 @@ export interface TokenResponse {
 }
 
 export interface RegisterPayload {
-  full_name: string;
+  first_name: string;
+  last_name: string;
   email: string;
   password: string;
 }
@@ -42,7 +44,8 @@ export interface LoginPayload {
 }
 
 export interface UserUpdatePayload {
-  full_name?: string;
+  first_name?: string;
+  last_name?: string;
   email?: string;
   headline?: string | null;
   phone?: string | null;
@@ -72,7 +75,8 @@ export interface ResetPasswordPayload {
 export interface MasterProfile {
   id?: number;
   user_id?: number | null;
-  full_name: string;
+  first_name: string;
+  last_name: string;
   headline: string | null;
   email: string;
   phone: string | null;
