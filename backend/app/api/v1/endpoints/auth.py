@@ -47,7 +47,8 @@ def register(
     now = datetime.now(timezone.utc)
     user = User(
         email=normalized_email,
-        full_name=payload.full_name,
+        first_name=payload.first_name,
+        last_name=payload.last_name,
         hashed_password=hash_password(payload.password),
         created_at=now,
         updated_at=now,
@@ -126,7 +127,7 @@ def forgot_password(
 
     dev_token: str | None = None
     try:
-        sent = send_password_reset_email(user.email, user.full_name, raw_token)
+        sent = send_password_reset_email(user.email, user.first_name, user.last_name, raw_token)
         if not sent and settings.ENVIRONMENT.lower() == "development":
             dev_token = raw_token
     except Exception:

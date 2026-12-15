@@ -162,11 +162,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               className="flex items-center gap-2.5 group"
             >
               <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                {getInitials(currentUser.full_name)}
+                {getInitials(currentUser.first_name + " " + currentUser.last_name)}
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-slate-900 truncate group-hover:text-indigo-700 transition">
-                  {currentUser.full_name}
+                  {currentUser.first_name} {currentUser.last_name}
                 </p>
                 <p className="text-xs text-slate-500 truncate">{currentUser.email}</p>
               </div>
@@ -222,7 +222,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           className="h-8 w-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white text-xs font-bold flex items-center justify-center"
           aria-label="Account settings"
         >
-          {getInitials(user.full_name)}
+          {getInitials(user.first_name + " " + user.last_name)}
         </Link>
       </header>
 

@@ -16,7 +16,8 @@ class User(SQLModel, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     email: str = Field(unique=True, index=True)
-    full_name: str
+    first_name: str
+    last_name: str
     hashed_password: str
     headline: str | None = None
     phone: str | None = None
@@ -42,7 +43,8 @@ class PasswordResetToken(SQLModel, table=True):
 class UserRead(SQLModel):
     id: int
     email: str
-    full_name: str
+    first_name: str
+    last_name: str
     headline: str | None = None
     phone: str | None = None
     location: str | None = None
@@ -55,16 +57,25 @@ class UserRead(SQLModel):
 
 
 class UserRegister(SQLModel):
-    full_name: str = Field(min_length=2, max_length=120)
+    first_name: str = Field(min_length=2, max_length=120)
+    last_name: str = Field(min_length=2, max_length=120)
     email: EmailStr
     password: str
 
-    @field_validator("full_name")
+    @field_validator("first_name")
     @classmethod
-    def strip_full_name(cls, v: str) -> str:
+    def strip_first_name(cls, v: str) -> str:
         cleaned = v.strip()
         if len(cleaned) < 2:
-            raise ValueError("Full name must be at least 2 characters")
+            raise ValueError("First name must be at least 2 characters")
+        return cleaned
+
+    @field_validator("last_name")
+    @classmethod
+    def strip_last_name(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Last name must be at least 2 characters")
         return cleaned
 
     @field_validator("password")
@@ -79,7 +90,8 @@ class UserLogin(SQLModel):
 
 
 class UserUpdate(SQLModel):
-    full_name: str | None = Field(default=None, min_length=2, max_length=120)
+    first_name: str | None = Field(default=None, min_length=2, max_length=120)
+    last_name: str | None = Field(default=None, min_length=2, max_length=120)
     email: EmailStr | None = None
     headline: str | None = Field(default=None, max_length=160)
     phone: str | None = Field(default=None, max_length=40)
