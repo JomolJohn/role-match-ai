@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { api } from "@/lib/api";
 import type { ApplicationStatus, JobApplication } from "@/types/api";
 import ApplicationModal from "./ApplicationModal";
@@ -12,6 +13,7 @@ import {
   MapPinIcon,
   PlusIcon,
   SearchIcon,
+  TargetIcon,
   TrashIcon,
 } from "./Icons";
 import InterviewTrackerModal from "./InterviewTrackerModal";
@@ -331,6 +333,13 @@ export default function ApplicationList({
                           </div>
                         ) : (
                           <div className="inline-flex items-center gap-1">
+                            <Link
+                              href={`/match?applicationId=${app.id}`}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition"
+                              title="Assess job fit"
+                            >
+                              <TargetIcon className="w-4 h-4" />
+                            </Link>
                             <button
                               type="button"
                               onClick={() => setModalApp(app)}
