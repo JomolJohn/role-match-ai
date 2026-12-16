@@ -12,6 +12,7 @@ import {
   CheckCircleIcon,
   FileTextIcon,
   PlusIcon,
+  TargetIcon,
   XIcon,
 } from "@/components/Icons";
 import InterviewTrackerModal from "@/components/InterviewTrackerModal";
@@ -147,7 +148,14 @@ function DashboardContent() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-center">
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
+          <Link
+            href="/match"
+            className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 px-3.5 py-2 text-sm font-semibold text-indigo-700 shadow-2xs transition"
+          >
+            <TargetIcon className="w-4 h-4 text-indigo-600" />
+            Assess Job Fit
+          </Link>
           <Link
             href="/profile"
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 shadow-2xs transition"

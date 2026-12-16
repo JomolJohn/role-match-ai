@@ -8,6 +8,7 @@ from app.core.config import settings
 from app.models import (  # noqa: F401
     InterviewRound,
     JobApplication,
+    JobAssessment,
     MasterProfile,
     PasswordResetToken,
     User,

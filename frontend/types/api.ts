@@ -131,3 +131,63 @@ export interface FunnelOverviewData {
   rounds_by_outcome: Record<RoundOutcome, number>;
   offer_conversion_rate: number;
 }
+
+export interface CompetitiveAdvantageItem {
+  title: string;
+  explanation: string;
+  evidence: string;
+}
+
+export interface ActualGapItem {
+  area: string;
+  severity: "critical" | "moderate" | "minor";
+  jd_requirement: string;
+  current_evidence: string;
+  detail: string;
+}
+
+export interface ActionableStepItem {
+  category: string;
+  title: string;
+  action: string;
+}
+
+export interface JobAssessment {
+  id: number;
+  user_id: number;
+  application_id: number | null;
+  company_name: string;
+  role_title: string;
+  job_url: string | null;
+  job_description: string;
+  source_type: string;
+  cv_filename_snapshot: string | null;
+  match_score: number;
+  fit_verdict: string;
+  overall_summary: string;
+  key_expectations: string[];
+  matched_skills: string[];
+  missing_skills: string[];
+  competitive_advantages: CompetitiveAdvantageItem[];
+  actual_gaps: ActualGapItem[];
+  actionable_steps: ActionableStepItem[];
+  analysis_mode: string;
+  created_at: string;
+}
+
+export interface JobFetchResponse {
+  url: string;
+  role_title: string | null;
+  company_name: string | null;
+  job_description: string;
+  extraction_source: string;
+}
+
+export interface JobAssessmentCreatePayload {
+  job_url?: string | null;
+  job_description?: string | null;
+  role_title?: string | null;
+  company_name?: string | null;
+  application_id?: number | null;
+  override_resume_text?: string | null;
+}

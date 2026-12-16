@@ -7,6 +7,9 @@ import type {
   FunnelOverviewData,
   InterviewRound,
   JobApplication,
+  JobAssessment,
+  JobAssessmentCreatePayload,
+  JobFetchResponse,
   LoginPayload,
   MasterProfile,
   RegisterPayload,
@@ -204,4 +207,20 @@ export const api = {
 
   // Funnel Overview
   getFunnelOverview: () => request<FunnelOverviewData>("/funnel/overview"),
+
+  // Job Match Assessments
+  fetchJobFromUrl: (url: string) =>
+    request<JobFetchResponse>("/assessments/fetch-job", {
+      method: "POST",
+      body: JSON.stringify({ url }),
+    }),
+  createAssessment: (data: JobAssessmentCreatePayload) =>
+    request<JobAssessment>("/assessments", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  listAssessments: () => request<JobAssessment[]>("/assessments"),
+  getAssessment: (id: number) => request<JobAssessment>(`/assessments/${id}`),
+  deleteAssessment: (id: number) =>
+    request<void>(`/assessments/${id}`, { method: "DELETE" }),
 };
