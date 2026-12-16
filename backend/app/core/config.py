@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str | None = None
     EMAILS_FROM_EMAIL: str | None = None
 
+    # Optional OpenAI-compatible LLM configuration for enhanced job match analysis
+    LLM_API_KEY: str | None = None
+    LLM_BASE_URL: str = "https://api.openai.com/v1"
+    LLM_MODEL: str = "gpt-4o-mini"
+
     class Config:
         env_file = ".env"
 
