@@ -10,11 +10,13 @@ import {
   CalendarIcon,
   EditIcon,
   ExternalLinkIcon,
+  MailIcon,
   MapPinIcon,
   PlusIcon,
   SearchIcon,
   TargetIcon,
   TrashIcon,
+  WandIcon,
 } from "./Icons";
 import InterviewTrackerModal from "./InterviewTrackerModal";
 
@@ -339,6 +341,20 @@ export default function ApplicationList({
                               title="Assess job fit"
                             >
                               <TargetIcon className="w-4 h-4" />
+                            </Link>
+                            <Link
+                              href={`/resume-builder?applicationId=${app.id}`}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition"
+                              title="Build tailored resume"
+                            >
+                              <WandIcon className="w-4 h-4" />
+                            </Link>
+                            <Link
+                              href={`/cover-letter?applicationId=${app.id}`}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition"
+                              title="Build cover letter"
+                            >
+                              <MailIcon className="w-4 h-4" />
                             </Link>
                             <button
                               type="button"

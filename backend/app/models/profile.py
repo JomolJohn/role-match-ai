@@ -13,6 +13,8 @@ class MasterProfileBase(SQLModel):
     summary: str | None = None
     skills: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     experience_years: int = 0
+    work_experiences: list[dict] = Field(default_factory=list, sa_column=Column(JSON))
+    educations: list[dict] = Field(default_factory=list, sa_column=Column(JSON))
     resume_text: str | None = None
 
 

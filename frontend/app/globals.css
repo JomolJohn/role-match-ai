@@ -25,3 +25,9 @@ body {
 button:not(:disabled) {
   cursor: pointer;
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+}
