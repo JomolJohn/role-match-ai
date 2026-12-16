@@ -15,6 +15,7 @@ import {
   MenuIcon,
   ShieldIcon,
   SparklesIcon,
+  TargetIcon,
   XIcon,
 } from "./Icons";
 
@@ -38,6 +39,7 @@ const NAV_GROUPS = [
     label: "Workspace",
     items: [
       { href: "/", label: "Dashboard", icon: LayoutDashboardIcon },
+      { href: "/match", label: "Job Match / Fit", icon: TargetIcon },
       { href: "/applications", label: "Applications", icon: BriefcaseIcon },
       { href: "/interviews", label: "Interviews", icon: CalendarIcon },
     ],
