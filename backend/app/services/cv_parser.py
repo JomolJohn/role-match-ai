@@ -75,6 +75,8 @@ class ParsedCV:
     summary: str | None
     skills: list[str]
     experience_years: int
+    work_experiences: list[dict]
+    educations: list[dict]
     resume_text: str
 
 
@@ -257,6 +259,140 @@ def _extract_experience_years(experience_lines: list[str], full_text: str) -> in
     return best_years
 
 
+def _is_bullet_line(line: str) -> bool:
+    return bool(re.match(r"^(?:[•\-*]|\d+\.)\s+", line.strip()))
+
+
+def _strip_bullet(line: str) -> str:
+    return re.sub(r"^(?:[•\-*]|\d+\.)\s+", "", line.strip()).strip()
+
+
+def _parse_role_header(line: str) -> dict:
+    period = ""
+    cleaned = line.strip()
+    date_match = YEAR_RANGE_RE.search(cleaned)
+    if date_match:
+        period = date_match.group(0).strip()
+        cleaned = (cleaned[: date_match.start()] + cleaned[date_match.end() :]).strip(" ()|,-–—")
+    else:
+        single_year = re.search(r"\b((?:19|20)\d{2})\b", cleaned)
+        if single_year:
+            period = single_year.group(1)
+            cleaned = (cleaned[: single_year.start()] + cleaned[single_year.end() :]).strip(" ()|,-–—")
+
+    role = cleaned
+    company = ""
+    for sep in (" at ", " @ ", " | ", " — ", " – ", " - ", ", "):
+        if sep in cleaned:
+            left, right = [p.strip() for p in cleaned.split(sep, 1)]
+            if left and right:
+                role, company = left, right
+                break
+
+    return {
+        "role": role or "Experience",
+        "company": company,
+        "period": period,
+        "bullets": [],
+    }
+
+
+def extract_work_experiences(
+    experience_lines: list[str], fallback_role: str | None = None
+) -> list[dict]:
+    """Extract structured work experience entries from experience section lines."""
+    entries: list[dict] = []
+    current: dict | None = None
+
+    for raw in experience_lines:
+        line = raw.strip()
+        if not line:
+            continue
+
+        is_bullet = _is_bullet_line(line)
+        has_date_range = bool(YEAR_RANGE_RE.search(line))
+
+        if not is_bullet and (has_date_range or (len(line) <= 95 and not line.endswith("."))):
+            # Looks like a role/company/period header
+            if current is not None and (current["bullets"] or current["company"] or current["period"]):
+                entries.append(current)
+            current = _parse_role_header(line)
+        else:
+            bullet_text = _strip_bullet(line)
+            if not bullet_text:
+                continue
+            if current is None:
+                current = {
+                    "role": fallback_role or "Professional Experience",
+                    "company": "",
+                    "period": "",
+                    "bullets": [],
+                }
+            current["bullets"].append(bullet_text)
+
+    if current is not None and (current["bullets"] or current["company"] or current["period"]):
+        entries.append(current)
+
+    return entries[:10]
+
+
+def extract_educations(education_lines: list[str]) -> list[dict]:
+    """Extract structured education entries from education section lines."""
+    entries: list[dict] = []
+    for raw in education_lines:
+        line = _strip_bullet(raw)
+        if len(line) < 6:
+            continue
+
+        period = ""
+        date_match = YEAR_RANGE_RE.search(line)
+        if date_match:
+            period = date_match.group(0).strip()
+            cleaned = (line[: date_match.start()] + line[date_match.end() :]).strip(" ()|,-–—")
+        else:
+            year_match = re.search(r"\b((?:19|20)\d{2})\b", line)
+            if year_match:
+                period = year_match.group(1)
+                cleaned = (line[: year_match.start()] + line[year_match.end() :]).strip(" ()|,-–—")
+            else:
+                cleaned = line
+
+        degree = cleaned
+        institution = ""
+        for sep in (" — ", " – ", " - ", " | ", ", "):
+            if sep in cleaned:
+                left, right = [p.strip() for p in cleaned.split(sep, 1)]
+                if left and right:
+                    degree, institution = left, right
+                    break
+
+        entries.append(
+            {
+                "degree": degree,
+                "institution": institution,
+                "period": period,
+                "details": "",
+            }
+        )
+        if len(entries) >= 6:
+            break
+
+    return entries
+
+
+def parse_structured_sections(
+    text: str, fallback_role: str | None = None
+) -> tuple[list[dict], list[dict]]:
+    """Extract structured work experiences and educations from full resume text."""
+    lines = [line.strip() for line in text.split("\n") if line.strip()]
+    sections = _split_sections(lines)
+    experiences = extract_work_experiences(
+        sections.get("experience", []), fallback_role=fallback_role
+    )
+    educations = extract_educations(sections.get("education", []))
+    return experiences, educations
+
+
 def parse_cv_text(
     text: str,
     fallback_name: str,
@@ -283,6 +419,10 @@ def parse_cv_text(
 
     skills = _extract_skills(sections.get("skills", []), text)
     experience_years = _extract_experience_years(sections.get("experience", []), text)
+    work_experiences = extract_work_experiences(
+        sections.get("experience", []), fallback_role=headline
+    )
+    educations = extract_educations(sections.get("education", []))
 
     return ParsedCV(
         first_name=first_name,
@@ -294,5 +434,7 @@ def parse_cv_text(
         summary=summary,
         skills=skills,
         experience_years=experience_years,
+        work_experiences=work_experiences,
+        educations=educations,
         resume_text=text,
     )

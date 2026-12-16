@@ -1,6 +1,10 @@
 import type {
   ApplicationStatus,
   ChangePasswordPayload,
+  CoverLetterDraft,
+  CoverLetterGeneratePayload,
+  CoverLetterRegenerateSectionPayload,
+  CoverLetterUpdatePayload,
   CvUploadResponse,
   ForgotPasswordPayload,
   ForgotPasswordResponse,
@@ -14,7 +18,10 @@ import type {
   MasterProfile,
   RegisterPayload,
   ResetPasswordPayload,
+  ResumeGeneratePayload,
+  ResumeUpdatePayload,
   RoundOutcome,
+  TailoredResume,
   TokenResponse,
   User,
   UserUpdatePayload,
@@ -89,6 +96,31 @@ async function request<T>(
 
   if (res.status === 204) return undefined as T;
   return res.json();
+}
+
+async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  const token = getStoredToken();
+  const headers = new Headers();
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+  const res = await fetch(`${BASE_URL}${path}`, { headers });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(parseErrorMessage(errText, res.status));
+  }
+  const blob = await res.blob();
+  const disposition = res.headers.get("Content-Disposition") ?? "";
+  const match = disposition.match(/filename="([^"]+)"/);
+  const filename = match?.[1] || fallbackName;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 export const api = {
@@ -223,4 +255,52 @@ export const api = {
   getAssessment: (id: number) => request<JobAssessment>(`/assessments/${id}`),
   deleteAssessment: (id: number) =>
     request<void>(`/assessments/${id}`, { method: "DELETE" }),
+
+  // Resume Builder
+  generateResume: (data: ResumeGeneratePayload) =>
+    request<TailoredResume>("/resumes/generate", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  listResumes: () => request<TailoredResume[]>("/resumes"),
+  getResume: (id: number) => request<TailoredResume>(`/resumes/${id}`),
+  updateResume: (id: number, data: ResumeUpdatePayload) =>
+    request<TailoredResume>(`/resumes/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+  deleteResume: (id: number) =>
+    request<void>(`/resumes/${id}`, { method: "DELETE" }),
+  exportResume: (id: number, format: "md" | "txt" | "docx") =>
+    downloadFile(`/resumes/${id}/export?format=${format}`, `resume.${format}`),
+
+  // Cover Letter Builder
+  generateCoverLetter: (data: CoverLetterGeneratePayload) =>
+    request<CoverLetterDraft>("/cover-letters/generate", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  regenerateCoverLetterSection: (
+    id: number,
+    data: CoverLetterRegenerateSectionPayload
+  ) =>
+    request<CoverLetterDraft>(`/cover-letters/${id}/regenerate-section`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  listCoverLetters: () => request<CoverLetterDraft[]>("/cover-letters"),
+  getCoverLetter: (id: number) =>
+    request<CoverLetterDraft>(`/cover-letters/${id}`),
+  updateCoverLetter: (id: number, data: CoverLetterUpdatePayload) =>
+    request<CoverLetterDraft>(`/cover-letters/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+  deleteCoverLetter: (id: number) =>
+    request<void>(`/cover-letters/${id}`, { method: "DELETE" }),
+  exportCoverLetter: (id: number, format: "md" | "txt" | "docx") =>
+    downloadFile(
+      `/cover-letters/${id}/export?format=${format}`,
+      `cover_letter.${format}`
+    ),
 };
