@@ -28,6 +28,8 @@ export default function MasterProfileForm() {
     summary: "",
     skills: [],
     experience_years: 0,
+    work_experiences: [],
+    educations: [],
     resume_text: "",
   });
   const [skillInput, setSkillInput] = useState("");
@@ -47,6 +49,8 @@ export default function MasterProfileForm() {
           setForm({
             ...data,
             skills: data.skills ?? [],
+            work_experiences: data.work_experiences ?? [],
+            educations: data.educations ?? [],
           });
         }
       } catch (err) {
@@ -105,6 +109,8 @@ export default function MasterProfileForm() {
     setForm({
       ...res.profile,
       skills: res.profile.skills ?? [],
+      work_experiences: res.profile.work_experiences ?? [],
+      educations: res.profile.educations ?? [],
     });
     setShowReupload(false);
     setCvUpdatedBanner(true);
@@ -128,10 +134,24 @@ export default function MasterProfileForm() {
     setError(null);
     setSavedMessage(false);
     try {
-      const updated = await api.upsertProfile(form);
+      const cleanedForm: MasterProfile = {
+        ...form,
+        work_experiences: (form.work_experiences ?? [])
+          .filter((e) => e.role.trim() || e.company.trim() || e.bullets.some((b) => b.trim()))
+          .map((e) => ({
+            ...e,
+            bullets: e.bullets.map((b) => b.trim()).filter(Boolean),
+          })),
+        educations: (form.educations ?? []).filter(
+          (ed) => ed.degree.trim() || ed.institution.trim()
+        ),
+      };
+      const updated = await api.upsertProfile(cleanedForm);
       setForm({
         ...updated,
         skills: updated.skills ?? [],
+        work_experiences: updated.work_experiences ?? [],
+        educations: updated.educations ?? [],
       });
       setSavedMessage(true);
       setTimeout(() => setSavedMessage(false), 3500);
@@ -483,6 +503,192 @@ export default function MasterProfileForm() {
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
             />
           </div>
+        </div>
+
+        {/* Structured Work Experience & Education Extracted from CV */}
+        <div className="space-y-5 border-t border-slate-100 pt-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
+                Structured Work Experience ({(form.work_experiences ?? []).length})
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Used by the Resume & Cover Letter Builders for grounded tailoring.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setForm({
+                  ...form,
+                  work_experiences: [
+                    ...(form.work_experiences ?? []),
+                    { role: "", company: "", period: "", bullets: [""] },
+                  ],
+                })
+              }
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700"
+            >
+              <PlusIcon className="w-3.5 h-3.5" />
+              Add Role
+            </button>
+          </div>
+
+          {(form.work_experiences ?? []).length > 0 && (
+            <div className="space-y-3">
+              {(form.work_experiences ?? []).map((exp, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-3"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input
+                      type="text"
+                      placeholder="Role / Title"
+                      value={exp.role}
+                      onChange={(e) => {
+                        const next = [...(form.work_experiences ?? [])];
+                        next[idx] = { ...exp, role: e.target.value };
+                        setForm({ ...form, work_experiences: next });
+                      }}
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Company"
+                      value={exp.company}
+                      onChange={(e) => {
+                        const next = [...(form.work_experiences ?? [])];
+                        next[idx] = { ...exp, company: e.target.value };
+                        setForm({ ...form, work_experiences: next });
+                      }}
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                    />
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Period (e.g. 2021 - Present)"
+                        value={exp.period}
+                        onChange={(e) => {
+                          const next = [...(form.work_experiences ?? [])];
+                          next[idx] = { ...exp, period: e.target.value };
+                          setForm({ ...form, work_experiences: next });
+                        }}
+                        className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = (form.work_experiences ?? []).filter(
+                            (_, i) => i !== idx
+                          );
+                          setForm({ ...form, work_experiences: next });
+                        }}
+                        className="text-xs text-rose-600 hover:underline px-1.5"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                  <textarea
+                    rows={3}
+                    placeholder="One achievement bullet per line..."
+                    value={(exp.bullets ?? []).join("\n")}
+                    onChange={(e) => {
+                      const next = [...(form.work_experiences ?? [])];
+                      next[idx] = {
+                        ...exp,
+                        bullets: e.target.value.split("\n"),
+                      };
+                      setForm({ ...form, work_experiences: next });
+                    }}
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="flex items-center justify-between pt-2">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
+              Education ({(form.educations ?? []).length})
+            </h2>
+            <button
+              type="button"
+              onClick={() =>
+                setForm({
+                  ...form,
+                  educations: [
+                    ...(form.educations ?? []),
+                    { degree: "", institution: "", period: "", details: "" },
+                  ],
+                })
+              }
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700"
+            >
+              <PlusIcon className="w-3.5 h-3.5" />
+              Add Education
+            </button>
+          </div>
+
+          {(form.educations ?? []).length > 0 && (
+            <div className="space-y-2.5">
+              {(form.educations ?? []).map((edu, idx) => (
+                <div
+                  key={idx}
+                  className="grid grid-cols-1 sm:grid-cols-4 gap-2 rounded-xl border border-slate-200/80 bg-slate-50/50 p-3"
+                >
+                  <input
+                    type="text"
+                    placeholder="Degree / Program"
+                    value={edu.degree}
+                    onChange={(e) => {
+                      const next = [...(form.educations ?? [])];
+                      next[idx] = { ...edu, degree: e.target.value };
+                      setForm({ ...form, educations: next });
+                    }}
+                    className="sm:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Institution"
+                    value={edu.institution}
+                    onChange={(e) => {
+                      const next = [...(form.educations ?? [])];
+                      next[idx] = { ...edu, institution: e.target.value };
+                      setForm({ ...form, educations: next });
+                    }}
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Period"
+                      value={edu.period}
+                      onChange={(e) => {
+                        const next = [...(form.educations ?? [])];
+                        next[idx] = { ...edu, period: e.target.value };
+                        setForm({ ...form, educations: next });
+                      }}
+                      className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = (form.educations ?? []).filter(
+                          (_, i) => i !== idx
+                        );
+                        setForm({ ...form, educations: next });
+                      }}
+                      className="text-xs text-rose-600 hover:underline px-1"
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">

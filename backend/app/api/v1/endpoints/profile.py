@@ -107,6 +107,8 @@ async def upload_cv(
             summary=parsed.summary,
             skills=parsed.skills,
             experience_years=parsed.experience_years,
+            work_experiences=parsed.work_experiences,
+            educations=parsed.educations,
             resume_text=parsed.resume_text,
             created_from_cv=True,
             cv_filename=filename,
@@ -124,6 +126,8 @@ async def upload_cv(
         profile.summary = parsed.summary or profile.summary
         profile.skills = parsed.skills or profile.skills
         profile.experience_years = parsed.experience_years or profile.experience_years
+        profile.work_experiences = parsed.work_experiences or profile.work_experiences
+        profile.educations = parsed.educations or profile.educations
         profile.resume_text = parsed.resume_text
         profile.created_from_cv = True
         profile.cv_filename = filename

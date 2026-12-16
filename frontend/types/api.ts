@@ -72,6 +72,20 @@ export interface ResetPasswordPayload {
   new_password: string;
 }
 
+export interface WorkExperienceEntry {
+  role: string;
+  company: string;
+  period: string;
+  bullets: string[];
+}
+
+export interface EducationEntry {
+  degree: string;
+  institution: string;
+  period: string;
+  details?: string;
+}
+
 export interface MasterProfile {
   id?: number;
   user_id?: number | null;
@@ -84,6 +98,8 @@ export interface MasterProfile {
   summary: string | null;
   skills: string[];
   experience_years: number;
+  work_experiences?: WorkExperienceEntry[];
+  educations?: EducationEntry[];
   resume_text: string | null;
   created_from_cv?: boolean;
   cv_filename?: string | null;
@@ -190,4 +206,128 @@ export interface JobAssessmentCreatePayload {
   company_name?: string | null;
   application_id?: number | null;
   override_resume_text?: string | null;
+}
+
+export interface TailoredBullet {
+  text: string;
+  original_text: string;
+  is_tailored: boolean;
+  rationale: string;
+}
+
+export interface TailoredExperience {
+  role: string;
+  company: string;
+  period: string;
+  reordered?: boolean;
+  bullets: TailoredBullet[];
+}
+
+export interface AdjustmentSummaryItem {
+  section: string;
+  change_type: string;
+  description: string;
+}
+
+export interface TailoredResume {
+  id: number;
+  user_id: number;
+  assessment_id: number | null;
+  application_id: number | null;
+  company_name: string;
+  role_title: string;
+  job_url: string | null;
+  job_description: string;
+  version_label: string;
+  tailored_headline: string;
+  tailored_summary: string;
+  skills: string[];
+  experiences: TailoredExperience[];
+  educations: EducationEntry[];
+  adjustments_summary: AdjustmentSummaryItem[];
+  analysis_mode: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ResumeGeneratePayload {
+  assessment_id?: number | null;
+  application_id?: number | null;
+  job_url?: string | null;
+  job_description?: string | null;
+  role_title?: string | null;
+  company_name?: string | null;
+  version_label?: string | null;
+  override_resume_text?: string | null;
+}
+
+export interface ResumeUpdatePayload {
+  version_label?: string;
+  tailored_headline?: string;
+  tailored_summary?: string;
+  skills?: string[];
+  experiences?: TailoredExperience[];
+  educations?: EducationEntry[];
+}
+
+export type CoverLetterTone = "professional" | "concise" | "enthusiastic";
+export type CoverLetterLength = "short" | "standard" | "detailed";
+
+export interface CoverLetterDraft {
+  id: number;
+  user_id: number;
+  assessment_id: number | null;
+  application_id: number | null;
+  company_name: string;
+  role_title: string;
+  job_url: string | null;
+  job_description: string;
+  version_label: string;
+  tone: CoverLetterTone;
+  length: CoverLetterLength;
+  focus_points: string[];
+  subject_line: string;
+  greeting: string;
+  opening_paragraph: string;
+  body_paragraphs: string[];
+  closing_paragraph: string;
+  sign_off: string;
+  analysis_mode: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CoverLetterGeneratePayload {
+  assessment_id?: number | null;
+  application_id?: number | null;
+  job_url?: string | null;
+  job_description?: string | null;
+  role_title?: string | null;
+  company_name?: string | null;
+  tone?: CoverLetterTone;
+  length?: CoverLetterLength;
+  focus_points?: string[];
+  version_label?: string | null;
+  override_resume_text?: string | null;
+}
+
+export interface CoverLetterUpdatePayload {
+  version_label?: string;
+  tone?: CoverLetterTone;
+  length?: CoverLetterLength;
+  focus_points?: string[];
+  subject_line?: string;
+  greeting?: string;
+  opening_paragraph?: string;
+  body_paragraphs?: string[];
+  closing_paragraph?: string;
+  sign_off?: string;
+}
+
+export interface CoverLetterRegenerateSectionPayload {
+  section: "opening" | "body" | "closing";
+  tone?: CoverLetterTone;
+  length?: CoverLetterLength;
+  focus_points?: string[];
+  guidance?: string | null;
 }
