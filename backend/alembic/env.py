@@ -6,11 +6,13 @@ from sqlmodel import SQLModel
 from alembic import context
 from app.core.config import settings
 from app.models import (  # noqa: F401
+    CoverLetterDraft,
     InterviewRound,
     JobApplication,
     JobAssessment,
     MasterProfile,
     PasswordResetToken,
+    TailoredResume,
     User,
 )
 

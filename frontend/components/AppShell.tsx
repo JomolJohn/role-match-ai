@@ -12,10 +12,12 @@ import {
   FileTextIcon,
   LayoutDashboardIcon,
   LogOutIcon,
+  MailIcon,
   MenuIcon,
   ShieldIcon,
   SparklesIcon,
   TargetIcon,
+  WandIcon,
   XIcon,
 } from "./Icons";
 
@@ -40,6 +42,8 @@ const NAV_GROUPS = [
     items: [
       { href: "/", label: "Dashboard", icon: LayoutDashboardIcon },
       { href: "/match", label: "Job Match / Fit", icon: TargetIcon },
+      { href: "/resume-builder", label: "Resume Builder", icon: WandIcon },
+      { href: "/cover-letter", label: "Cover Letter", icon: MailIcon },
       { href: "/applications", label: "Applications", icon: BriefcaseIcon },
       { href: "/interviews", label: "Interviews", icon: CalendarIcon },
     ],
@@ -194,12 +198,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r border-slate-200/80 z-30">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r border-slate-200/80 z-30 print:hidden">
         {renderNavContent(user)}
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 flex items-center justify-between">
+      <header className="lg:hidden sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 flex items-center justify-between print:hidden">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -244,7 +248,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content Area */}
-      <div className="lg:pl-64 min-h-screen flex flex-col">
+      <div className="lg:pl-64 print:pl-0 min-h-screen flex flex-col">
         <main className="flex-1">{children}</main>
       </div>
     </div>

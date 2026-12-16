@@ -14,10 +14,12 @@ import {
   ExternalLinkIcon,
   FileCheckIcon,
   LinkIcon,
+  MailIcon,
   RefreshCwIcon,
   SparklesIcon,
   TargetIcon,
   TrashIcon,
+  WandIcon,
 } from "@/components/Icons";
 import { AuthGuard, useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
@@ -732,16 +734,32 @@ function JobMatchContent() {
                     </div>
                   </div>
 
-                  {!activeAssessment.application_id && (
-                    <button
-                      type="button"
-                      onClick={handleSaveToApplications}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-700 transition self-start sm:self-center shrink-0"
+                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0">
+                    <Link
+                      href={`/resume-builder?assessmentId=${activeAssessment.id}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 text-xs font-semibold shadow-2xs transition"
                     >
-                      <BriefcaseIcon className="w-3.5 h-3.5 text-indigo-600" />
-                      Save to Applications
-                    </button>
-                  )}
+                      <WandIcon className="w-3.5 h-3.5" />
+                      Build Resume
+                    </Link>
+                    <Link
+                      href={`/cover-letter?assessmentId=${activeAssessment.id}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 text-indigo-700 px-3.5 py-2 text-xs font-semibold transition"
+                    >
+                      <MailIcon className="w-3.5 h-3.5" />
+                      Build Cover Letter
+                    </Link>
+                    {!activeAssessment.application_id && (
+                      <button
+                        type="button"
+                        onClick={handleSaveToApplications}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-700 transition"
+                      >
+                        <BriefcaseIcon className="w-3.5 h-3.5 text-indigo-600" />
+                        Save to Applications
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Overall Fit Summary */}
