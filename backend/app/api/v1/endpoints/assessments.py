@@ -4,7 +4,7 @@ from sqlmodel import Session, select
 
 from app.api.deps import get_current_user
 from app.core.database import get_session
-from app.models.application import JobApplication
+from app.models.application import ApplicationStatus, JobApplication
 from app.models.assessment import (
     JobAssessment,
     JobAssessmentCreate,
@@ -169,6 +169,40 @@ def get_assessment(
     if assessment is None or assessment.user_id != current_user.id:
         raise HTTPException(status_code=404, detail="Job assessment not found")
     return assessment
+
+
+@router.post("/{assessment_id}/save-to-applications", response_model=JobApplication)
+def save_assessment_to_applications(
+    assessment_id: int,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    assessment = session.get(JobAssessment, assessment_id)
+    if assessment is None or assessment.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Job assessment not found")
+
+    if assessment.application_id is not None:
+        application = session.get(JobApplication, assessment.application_id)
+        if application is None or application.user_id != current_user.id:
+            raise HTTPException(status_code=404, detail="Job application not found")
+        return application
+
+    application = JobApplication(
+        user_id=current_user.id,
+        company_name=assessment.company_name or "Target Company",
+        role_title=assessment.role_title or "Target Role",
+        job_url=assessment.job_url,
+        job_description=assessment.job_description,
+        status=ApplicationStatus.SAVED,
+        notes=f"Fit Assessment Score: {assessment.match_score}/100 ({assessment.fit_verdict})",
+    )
+    session.add(application)
+    session.flush()
+    assessment.application_id = application.id
+    session.add(assessment)
+    session.commit()
+    session.refresh(application)
+    return application
 
 
 @router.delete("/{assessment_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -251,6 +251,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify(data),
     }),
+  saveAssessmentToApplications: (id: number) =>
+    request<JobApplication>(`/assessments/${id}/save-to-applications`, {
+      method: "POST",
+    }),
   listAssessments: () => request<JobAssessment[]>("/assessments"),
   getAssessment: (id: number) => request<JobAssessment>(`/assessments/${id}`),
   deleteAssessment: (id: number) =>
