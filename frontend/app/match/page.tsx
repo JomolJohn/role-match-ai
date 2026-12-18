@@ -1,6 +1,13 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import CvUploadDropzone from "@/components/CvUploadDropzone";
@@ -101,6 +108,8 @@ function JobMatchContent() {
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedAppNotice, setSavedAppNotice] = useState<string | null>(null);
+  const [savingApplication, setSavingApplication] = useState(false);
+  const savingApplicationRef = useRef(false);
   const [loadingInit, setLoadingInit] = useState(true);
 
   const applyApplicationSelection = useCallback(
@@ -272,19 +281,38 @@ function JobMatchContent() {
   }
 
   async function handleSaveToApplications() {
-    if (!activeAssessment) return;
+    if (
+      !activeAssessment ||
+      activeAssessment.application_id !== null ||
+      savingApplicationRef.current
+    ) {
+      return;
+    }
+
+    const assessmentId = activeAssessment.id;
+    savingApplicationRef.current = true;
+    setSavingApplication(true);
     setSavedAppNotice(null);
     setError(null);
     try {
-      const createdApp = await api.createApplication({
-        company_name: activeAssessment.company_name || "Target Company",
-        role_title: activeAssessment.role_title || "Target Role",
-        job_url: activeAssessment.job_url,
-        job_description: activeAssessment.job_description,
-        status: "saved",
-        notes: `Fit Assessment Score: ${activeAssessment.match_score}/100 (${activeAssessment.fit_verdict})`,
-      });
-      setApplications((prev) => [createdApp, ...prev]);
+      const createdApp =
+        await api.saveAssessmentToApplications(assessmentId);
+      setApplications((prev) => [
+        createdApp,
+        ...prev.filter((application) => application.id !== createdApp.id),
+      ]);
+      setAssessments((prev) =>
+        prev.map((assessment) =>
+          assessment.id === assessmentId
+            ? { ...assessment, application_id: createdApp.id }
+            : assessment
+        )
+      );
+      setActiveAssessment((prev) =>
+        prev?.id === assessmentId
+          ? { ...prev, application_id: createdApp.id }
+          : prev
+      );
       setSavedAppNotice(
         `Saved "${createdApp.role_title}" at ${createdApp.company_name} to your Applications pipeline.`
       );
@@ -292,6 +320,9 @@ function JobMatchContent() {
       setError(
         err instanceof Error ? err.message : "Failed to save to applications"
       );
+    } finally {
+      savingApplicationRef.current = false;
+      setSavingApplication(false);
     }
   }
 
@@ -651,7 +682,7 @@ function JobMatchContent() {
         </div>
 
         {/* Right Column: Detailed Assessment Output */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="min-w-0 lg:col-span-7 space-y-6">
           {!activeAssessment || !verdictStyle ? (
             <div className="bg-white border border-slate-200/80 rounded-2xl p-12 text-center shadow-2xs space-y-3">
               <div className="mx-auto h-14 w-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
@@ -684,10 +715,11 @@ function JobMatchContent() {
               )}
 
               {/* Score & Header Card */}
-              <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-2xs space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
+              <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-5">
+                <div className="flex flex-col gap-5">
+                  <div className="flex min-w-0 flex-col sm:flex-row sm:items-start gap-4">
                     <div
+                      aria-label={`Match score ${activeAssessment.match_score} out of 100`}
                       className={`h-16 w-16 rounded-2xl bg-gradient-to-br ${verdictStyle.scoreBg} text-white flex flex-col items-center justify-center shadow-md shrink-0`}
                     >
                       <span className="text-xl font-extrabold leading-none tabular-nums">
@@ -698,13 +730,13 @@ function JobMatchContent() {
                       </span>
                     </div>
 
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg font-bold text-slate-900">
+                        <h2 className="min-w-0 text-lg font-bold leading-snug text-slate-900 break-words">
                           {activeAssessment.role_title}
                         </h2>
                         <span
-                          className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${verdictStyle.badge}`}
+                          className={`max-w-full text-xs font-semibold px-2.5 py-0.5 rounded-full border whitespace-normal text-center ${verdictStyle.badge}`}
                         >
                           {activeAssessment.fit_verdict}
                         </span>
@@ -722,7 +754,7 @@ function JobMatchContent() {
                           </a>
                         )}
                       </p>
-                      <p className="text-[11px] text-slate-400 mt-1">
+                      <p className="text-[11px] text-slate-400 mt-1 break-words">
                         Evaluated against:{" "}
                         {activeAssessment.cv_filename_snapshot ||
                           "Master Profile & Resume"}{" "}
@@ -734,31 +766,37 @@ function JobMatchContent() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 border-t border-slate-100 pt-4">
                     <Link
                       href={`/resume-builder?assessmentId=${activeAssessment.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 text-xs font-semibold shadow-2xs transition"
+                      className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-2 text-xs font-semibold text-center leading-tight shadow-2xs transition"
                     >
-                      <WandIcon className="w-3.5 h-3.5" />
+                      <WandIcon className="w-3.5 h-3.5 shrink-0" />
                       Build Resume
                     </Link>
                     <Link
                       href={`/cover-letter?assessmentId=${activeAssessment.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 text-indigo-700 px-3.5 py-2 text-xs font-semibold transition"
+                      className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 text-indigo-700 px-2.5 py-2 text-xs font-semibold text-center leading-tight transition"
                     >
-                      <MailIcon className="w-3.5 h-3.5" />
+                      <MailIcon className="w-3.5 h-3.5 shrink-0" />
                       Build Cover Letter
                     </Link>
-                    {!activeAssessment.application_id && (
-                      <button
-                        type="button"
-                        onClick={handleSaveToApplications}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-700 transition"
-                      >
-                        <BriefcaseIcon className="w-3.5 h-3.5 text-indigo-600" />
-                        Save to Applications
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={handleSaveToApplications}
+                      disabled={
+                        activeAssessment.application_id !== null ||
+                        savingApplication
+                      }
+                      className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-2 text-xs font-semibold text-slate-700 text-center leading-tight transition disabled:cursor-not-allowed disabled:opacity-70"
+                    >
+                      <BriefcaseIcon className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                      {activeAssessment.application_id !== null
+                        ? "Applied"
+                        : savingApplication
+                          ? "Saving..."
+                          : "Save to Applications"}
+                    </button>
                   </div>
                 </div>
 
