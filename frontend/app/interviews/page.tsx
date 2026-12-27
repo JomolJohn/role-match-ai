@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertCircleIcon,
   CalendarIcon,
+  MessageSquareIcon,
   PlusIcon,
 } from "@/components/Icons";
 import InterviewTrackerModal from "@/components/InterviewTrackerModal";
@@ -129,13 +130,22 @@ function InterviewsContent() {
           </p>
         </div>
 
-        <Link
-          href="/applications"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 shadow-2xs transition self-start"
-        >
-          <PlusIcon className="w-4 h-4 text-indigo-600" />
-          Manage Applications
-        </Link>
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          <Link
+            href="/question-bank"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 px-4 py-2 text-sm font-semibold text-indigo-700 shadow-2xs transition"
+          >
+            <MessageSquareIcon className="w-4 h-4" />
+            Question Bank
+          </Link>
+          <Link
+            href="/applications"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 shadow-2xs transition"
+          >
+            <PlusIcon className="w-4 h-4 text-indigo-600" />
+            Manage Applications
+          </Link>
+        </div>
       </div>
 
       {error && (
