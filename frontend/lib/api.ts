@@ -9,6 +9,10 @@ import type {
   ForgotPasswordPayload,
   ForgotPasswordResponse,
   FunnelOverviewData,
+  InterviewQuestion,
+  InterviewQuestionCreatePayload,
+  InterviewQuestionUpdatePayload,
+  InterviewQuestionWithContext,
   InterviewRound,
   JobApplication,
   JobAssessment,
@@ -16,6 +20,7 @@ import type {
   JobFetchResponse,
   LoginPayload,
   MasterProfile,
+  QuestionCategory,
   RegisterPayload,
   ResetPasswordPayload,
   ResumeGeneratePayload,
@@ -236,6 +241,52 @@ export const api = {
     request<void>(`/applications/${applicationId}/rounds/${roundId}`, {
       method: "DELETE",
     }),
+
+  // Interview Questions & Question Bank
+  listRoundQuestions: (applicationId: number, roundId: number) =>
+    request<InterviewQuestion[]>(
+      `/applications/${applicationId}/rounds/${roundId}/questions`
+    ),
+  createRoundQuestion: (
+    applicationId: number,
+    roundId: number,
+    data: InterviewQuestionCreatePayload
+  ) =>
+    request<InterviewQuestion>(
+      `/applications/${applicationId}/rounds/${roundId}/questions`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      }
+    ),
+  updateQuestion: (questionId: number, data: InterviewQuestionUpdatePayload) =>
+    request<InterviewQuestion>(`/questions/${questionId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+  suggestQuestionAnswer: (questionId: number) =>
+    request<InterviewQuestion>(`/questions/${questionId}/suggest-answer`, {
+      method: "POST",
+    }),
+  deleteQuestion: (questionId: number) =>
+    request<void>(`/questions/${questionId}`, {
+      method: "DELETE",
+    }),
+  listInterviewQuestions: (params?: {
+    category?: QuestionCategory;
+    round_type?: string;
+    q?: string;
+  }) => {
+    const search = new URLSearchParams();
+    if (params?.category) search.set("category", params.category);
+    if (params?.round_type?.trim())
+      search.set("round_type", params.round_type.trim());
+    if (params?.q?.trim()) search.set("q", params.q.trim());
+    const qs = search.toString();
+    return request<InterviewQuestionWithContext[]>(
+      qs ? `/interview-questions?${qs}` : "/interview-questions"
+    );
+  },
 
   // Funnel Overview
   getFunnelOverview: () => request<FunnelOverviewData>("/funnel/overview"),
