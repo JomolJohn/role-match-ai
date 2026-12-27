@@ -14,6 +14,7 @@ import {
   LogOutIcon,
   MailIcon,
   MenuIcon,
+  MessageSquareIcon,
   ShieldIcon,
   SparklesIcon,
   TargetIcon,
@@ -46,6 +47,7 @@ const NAV_GROUPS = [
       { href: "/cover-letter", label: "Cover Letter", icon: MailIcon },
       { href: "/applications", label: "Applications", icon: BriefcaseIcon },
       { href: "/interviews", label: "Interviews", icon: CalendarIcon },
+      { href: "/question-bank", label: "Question Bank", icon: MessageSquareIcon },
     ],
   },
   {
