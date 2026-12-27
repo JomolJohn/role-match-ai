@@ -124,6 +124,48 @@ export interface InterviewRound {
   created_at: string;
 }
 
+export type QuestionCategory =
+  | "behavioral"
+  | "technical"
+  | "system_design"
+  | "coding"
+  | "role_domain"
+  | "culture_fit"
+  | "other";
+
+export interface InterviewQuestion {
+  id: number;
+  round_id: number;
+  user_id: number;
+  question_text: string;
+  category: QuestionCategory | null;
+  my_answer_notes: string | null;
+  ai_suggested_answer: string | null;
+  ai_answer_generated_at: string | null;
+  created_at: string;
+}
+
+export interface InterviewQuestionWithContext extends InterviewQuestion {
+  application_id: number;
+  company_name: string;
+  role_title: string;
+  round_type: string;
+  round_number: number;
+}
+
+export interface InterviewQuestionCreatePayload {
+  question_text: string;
+  category?: QuestionCategory | null;
+  my_answer_notes?: string | null;
+  generate_suggestion?: boolean;
+}
+
+export interface InterviewQuestionUpdatePayload {
+  question_text?: string;
+  category?: QuestionCategory | null;
+  my_answer_notes?: string | null;
+}
+
 export interface JobApplication {
   id: number;
   company_name: string;
